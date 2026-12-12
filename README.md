@@ -87,7 +87,7 @@ This project performs a full-stack data analysis pipeline on a global cancer pat
 ```
 cancer-data-analysis/
 │
-├── 📓 Cancer_data_Analysis.ipynb     # Main analysis notebook
+├── 📓 Cancer data Analysis.ipynb     # Main analysis notebook
 ├── 📄 global_cancer_patients_2015_2024.csv  # Dataset
 ├── 📋 README.md                      # Project documentation
 ├── 📊 report/                        # Generated plots and figures
@@ -226,7 +226,7 @@ jupyter
 
 ```bash
 # Launch Jupyter Notebook
-jupyter notebook Cancer_data_Analysis.ipynb
+jupyter notebook Cancer data Analysis.ipynb
 ```
 
 Or run individual sections by cell — the notebook is organized into clearly labeled markdown sections:
