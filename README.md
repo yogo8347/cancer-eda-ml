@@ -294,3 +294,7 @@ Please ensure your code follows PEP 8 style guidelines and includes appropriate 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:008E9B,100:0D2B4E&height=100&section=footer" />
 
 </div>
+
+## License
+
+Released under the [MIT License](LICENSE).
