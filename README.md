@@ -118,7 +118,7 @@ Linear regression analysis of 5 risk factors against `Target_Severity_Score`:
 | Genetic Risk | 0.23 | 0.20 | Near-equal to smoking |
 | Alcohol Use | 0.13 | 0.15 | Moderate contributor |
 | Air Pollution | 0.13 | 0.15 | Environmental impact |
-| Obesity Level | 0.06 | — | Weakest predictor |
+| Obesity Level | 0.06 | 0.10 | Weakest predictor |
 
 > All risk factors show **positive slopes** — higher risk consistently maps to higher severity.
 
