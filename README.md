@@ -137,10 +137,10 @@ Proportion of patients diagnosed at Stage 0 or Stage I, by cancer type:
 | Lung | 38.43% (**lowest**) |
 
 ### 4. 💰 Economic Burden Analysis
-- Treatment costs vary significantly across countries — USA & Australia highest; India & Pakistan lowest
-- No significant gender-based cost differences observed
-- Costs rise with age, especially 61+ cohorts in developed nations
-- Public healthcare nations (Canada, Germany, UK) show stable cross-age costs
+- Mean treatment cost by country ranges only from **$51,568 (Pakistan)** to **$52,899 (China)**, a spread of about 2.5%. A one-way ANOVA finds no significant difference between countries (p = 0.40; Kruskal-Wallis p = 0.40)
+- No significant gender-based cost differences (Female $52,091, Male $52,564, Other $52,749; ANOVA p = 0.08)
+- No significant age effect on cost: mean cost is $52,128-$52,764 across the four age bands, and age vs cost has r = 0.004 (p = 0.42). Within the five highest-cost countries, patients over 60 average $52,814 versus $52,468 for the rest (p = 0.32)
+- The charts in the notebook show small bar-to-bar differences; they are not statistically meaningful, which is typical of a synthetic or uniformly generated dataset
 
 ### 5. 🧪 Hypothesis Testing
 
@@ -165,27 +165,27 @@ Train R²     : 0.969
 Test R²      : 0.775
 ```
 
-**Feature Importances:**
+**Feature Importances** (the model above, with `Treatment_Cost_USD`, `Survival_Years` and `Patient_ID` excluded from the features):
 
 ```
-Smoking          ████████████████████  23.4%
-Genetic Risk     ███████████████████   22.9%
-Treatment Cost   █████████████████     21.3%
-Alcohol Use      ██████████            12.9%
-Air Pollution    ██████████            12.7%
-Obesity Level    ████                   5.7%
-Age / Gender     █                     <1.0%
+Smoking          ████████████████████  25.7%
+Genetic Risk     ████████████████████  25.4%
+Air Pollution    ████████████          15.9%
+Alcohol Use      ████████████          15.8%
+Obesity Level    ██████                 8.5%
+Age              ██                     2.4%
+Other features   each ≤ 1.5%  (Country, Year, Cancer Type, Cancer Stage, Gender)
 ```
 
-> The model explains **77.5%** of variance in severity score on unseen test data.
+> The model explains **77.5%** of variance in severity score on unseen test data. For context, a plain linear regression on just the five risk factors (Genetic Risk, Air Pollution, Alcohol Use, Smoking, Obesity Level) reaches test R² = 0.79 on the same split, so the severity score looks close to a linear combination of those factors. In this dataset `Target_Severity_Score` is an exact linear function of those five factors plus `Treatment_Cost_USD` (linear R² = 1.000 when cost is included, and cost correlates -0.47 with severity). Adding cost as a feature therefore lifts the random forest's test R² to 0.98 by leakage, so it is excluded from the model on purpose.
 
 ---
 
 ## 💡 Key Findings
 
-1. **🚬 Smoking & Genetics are the top drivers** of cancer severity — combined they explain ~46% of feature importance in the RF model.
-2. **💰 Treatment costs are NOT correlated with survival** — higher spending doesn't equal longer survival, pointing to systemic access inequities rather than quality differences.
-3. **🌍 Global cost inequality is stark** — developed nations pay 40–60% more for treatment than developing countries.
+1. **🚬 Smoking & Genetics are the top drivers** of cancer severity — combined they explain about 51% of feature importance in the RF model (25.7% + 25.4%).
+2. **💰 Treatment costs are NOT correlated with survival** — higher spending doesn't equal longer survival (Pearson r = -0.0004, p = 0.92).
+3. **🌍 Costs are essentially the same across countries** — country means differ by only about 2.5% (ANOVA p = 0.40), so this dataset shows no meaningful cost gap between developed and developing nations.
 4. **📊 Cancer stage does not significantly affect costs or survival** in this dataset (per Kruskal-Wallis tests).
 5. **🧬 Genetic risk and smoking do not interact** to amplify severity — their effects appear independent.
 6. **🩺 Lung cancer has the lowest early-diagnosis rate (38.4%)** — highlighting a need for better pulmonary screening programs.
@@ -261,15 +261,15 @@ Or run individual sections by cell — the notebook is organized into clearly la
 | Analysis | Outcome |
 |---|---|
 | Dataset Quality | ✅ Clean — 0 nulls, 0 duplicates |
-| Top Severity Predictor | 🚬 Smoking (23.4% feature importance) |
+| Top Severity Predictor | 🚬 Smoking (25.7% feature importance) |
 | Best Early Diagnosis Rate | 🔴 Liver Cancer (40.61%) |
 | Worst Early Diagnosis Rate | 🫁 Lung Cancer (38.43%) |
 | RF Model Test R² | 🤖 0.775 (strong) |
 | Cost-Survival Correlation | ❌ None found |
 | Stage-Cost Correlation | ❌ None found (p=0.43) |
 | Genetic Risk × Smoking Interaction | ❌ Not significant (p=0.63) |
-| Costliest Region | 🇺🇸 USA / 🇦🇺 Australia |
-| Most Affordable Region | 🇵🇰 Pakistan / 🇮🇳 India |
+| Highest-cost Region | 🇨🇳 China ($52,899 mean), then USA ($52,879) |
+| Lowest-cost Region | 🇵🇰 Pakistan ($51,568 mean); differences between countries are not significant (p = 0.40) |
 
 ---
 
