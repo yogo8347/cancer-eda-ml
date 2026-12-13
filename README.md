@@ -177,7 +177,7 @@ Age              ██                     2.4%
 Other features   each ≤ 1.5%  (Country, Year, Cancer Type, Cancer Stage, Gender)
 ```
 
-> The model explains **77.5%** of variance in severity score on unseen test data. For context, a plain linear regression on just the five risk factors (Genetic Risk, Air Pollution, Alcohol Use, Smoking, Obesity Level) reaches test R² = 0.79 on the same split, so the severity score looks close to a linear combination of those factors. If `Treatment_Cost_USD` is added as a feature the test R² rises to 0.98, which is a sign that the cost column is derived from the severity score or shares its source; it is excluded here on purpose.
+> The model explains **77.5%** of variance in severity score on unseen test data. For context, a plain linear regression on just the five risk factors (Genetic Risk, Air Pollution, Alcohol Use, Smoking, Obesity Level) reaches test R² = 0.79 on the same split, so the severity score looks close to a linear combination of those factors. In this dataset `Target_Severity_Score` is an exact linear function of those five factors plus `Treatment_Cost_USD` (linear R² = 1.000 when cost is included, and cost correlates -0.47 with severity). Adding cost as a feature therefore lifts the random forest's test R² to 0.98 by leakage, so it is excluded from the model on purpose.
 
 ---
 
