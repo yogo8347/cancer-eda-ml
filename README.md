@@ -179,16 +179,36 @@ Other features   each ≤ 1.5%  (Country, Year, Cancer Type, Cancer Stage, Gende
 
 > The model explains **77.5%** of variance in severity score on unseen test data. For context, a plain linear regression on just the five risk factors (Genetic Risk, Air Pollution, Alcohol Use, Smoking, Obesity Level) reaches test R² = 0.79 on the same split, so the severity score looks close to a linear combination of those factors. In this dataset `Target_Severity_Score` is an exact linear function of those five factors plus `Treatment_Cost_USD` (linear R² = 1.000 when cost is included, and cost correlates -0.47 with severity). Adding cost as a feature therefore lifts the random forest's test R² to 0.98 by leakage, so it is excluded from the model on purpose.
 
+### Validity check: is the model learning medicine? (`validity_check.py`)
+
+Short answer: **no.** The severity score is almost a fixed formula of five numbers, and it is unrelated to the clinical variables in the table.
+Everything below is reproduced by `python validity_check.py` and pinned by `pytest tests`.
+
+| Check | Result |
+|---|---|
+| Linear regression on the 5 risk factors, 5-fold CV R² | **0.792** (mean baseline 0.000) |
+| The formula it finds | severity = 0.93 + 0.20 Genetic Risk + 0.15 Air Pollution + 0.15 Alcohol + 0.20 Smoking + 0.10 Obesity (+ noise, sd 0.55) |
+| Random Forest, train / test R² | 0.969 / 0.775: it **overfits** and still scores below the 5-number formula |
+| Random Forest limited to 50 samples per leaf, train / test R² | 0.791 / 0.763: the overfit gap closes, but the score does not improve |
+| Severity vs cancer stage / survival / age | ρ = -0.0005 / r = 0.004 / r = -0.002: no relationship |
+| Stage vs survival | ρ = -0.003: no relationship |
+| Mean smoking score, lung vs other cancers | 4.92 vs 4.94 to 5.08: lung patients do not smoke more |
+| Early-stage share by cancer type | 38.4% to 40.6%, chi-square p = 0.23: not significantly different |
+
+The risk factors are also uniform random numbers (0 to 10). The data therefore look synthetic: the "model" recovers the generating formula, and
+the "drivers" in the feature-importance chart are that formula's weights, not biology. **Do not use this model or these findings for any
+clinical or public-health decision**, and it is deliberately not packaged as a prediction service.
+
 ---
 
 ## 💡 Key Findings
 
-1. **🚬 Smoking & Genetics are the top drivers** of cancer severity — combined they explain about 51% of feature importance in the RF model (25.7% + 25.4%).
+1. **🚬 Smoking & Genetic Risk carry the largest weights in this dataset's severity score** (0.20 each in the fitted formula; 25.7% + 25.4% of RF importance). This describes how the score was generated, not a clinical effect: the score is unrelated to stage, survival or age (see the validity check).
 2. **💰 Treatment costs are NOT correlated with survival** — higher spending doesn't equal longer survival (Pearson r = -0.0004, p = 0.92).
 3. **🌍 Costs are essentially the same across countries** — country means differ by only about 2.5% (ANOVA p = 0.40), so this dataset shows no meaningful cost gap between developed and developing nations.
 4. **📊 Cancer stage does not significantly affect costs or survival** in this dataset (per Kruskal-Wallis tests).
 5. **🧬 Genetic risk and smoking do not interact** to amplify severity — their effects appear independent.
-6. **🩺 Lung cancer has the lowest early-diagnosis rate (38.4%)** — highlighting a need for better pulmonary screening programs.
+6. **🩺 Early-stage diagnosis rates are similar across cancer types** (38.4% for lung to 40.6% for liver; chi-square p = 0.23). The gap is not statistically significant, so no screening conclusion should be drawn.
 
 ---
 
@@ -261,10 +281,10 @@ Or run individual sections by cell — the notebook is organized into clearly la
 | Analysis | Outcome |
 |---|---|
 | Dataset Quality | ✅ Clean — 0 nulls, 0 duplicates |
-| Top Severity Predictor | 🚬 Smoking (25.7% feature importance) |
+| Top Severity Predictor | 🚬 Smoking (25.7% RF importance; 0.20 weight in the fitted formula) |
 | Best Early Diagnosis Rate | 🔴 Liver Cancer (40.61%) |
-| Worst Early Diagnosis Rate | 🫁 Lung Cancer (38.43%) |
-| RF Model Test R² | 🤖 0.775 (strong) |
+| Worst Early Diagnosis Rate | 🫁 Lung Cancer (38.43%), not significantly different from the others (p = 0.23) |
+| RF Model Test R² | 🤖 0.775, but train R² is 0.969 and a 5-variable linear formula scores 0.792 (see validity check) |
 | Cost-Survival Correlation | ❌ None found |
 | Stage-Cost Correlation | ❌ None found (p=0.43) |
 | Genetic Risk × Smoking Interaction | ❌ Not significant (p=0.63) |
